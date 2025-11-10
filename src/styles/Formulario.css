@@ -134,6 +134,19 @@
   font-weight: 500;
 }
 
+.desglose-precio {
+  background: #f0f4ff;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 2px solid #667eea;
+}
+
+.desglose-precio .resultado-item {
+  background: white;
+  border-left: 3px solid #667eea;
+  font-size: 1.05rem;
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;

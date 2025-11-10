@@ -8,8 +8,17 @@ export interface CalculosProyecto {
     agua: number;
     topografia: number;
     total: number;
+    sat30PorLote: number;
+    ganancia30PorLote: number;
   };
   precioSugerido: number;
+  desglosePrecioSugerido: {
+    gastosPorLote: number;
+    sat30Monto: number;
+    ganancia30Monto: number;
+    subtotal: number;
+    precioFinal: number;
+  };
   gastoTotal: number;
   ingresoTotal: number;
   ganancia30: number;
@@ -47,6 +56,11 @@ export function calcularProyecto(
   const precioConGanancia = precioConSAT / 0.7;
   const precioSugerido = Math.ceil(precioConGanancia);
 
+  // Desglose detallado del precio sugerido
+  const sat30Monto = totalGastoPorLote * 0.30 / 0.7; // SAT sobre ganancias
+  const ganancia30Monto = totalGastoPorLote * 0.30 / 0.7; // Ganancia deseada
+  const subtotalAntes = totalGastoPorLote + sat30Monto + ganancia30Monto;
+
   // Calcular gasto total
   const gastoTotal = precioAdquisicion + permisos + totalLuz + totalAgua + topografia + (maquina * totalLotes);
 
@@ -74,9 +88,18 @@ export function calcularProyecto(
       luz,
       agua,
       topografia: topografiaPorLote,
-      total: totalGastoPorLote
+      total: totalGastoPorLote,
+      sat30PorLote: sat30Monto,
+      ganancia30PorLote: ganancia30Monto
     },
     precioSugerido,
+    desglosePrecioSugerido: {
+      gastosPorLote: totalGastoPorLote,
+      sat30Monto,
+      ganancia30Monto,
+      subtotal: subtotalAntes,
+      precioFinal: precioSugerido
+    },
     gastoTotal,
     ingresoTotal,
     ganancia30,

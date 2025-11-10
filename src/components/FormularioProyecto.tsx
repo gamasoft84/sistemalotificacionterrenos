@@ -274,6 +274,14 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <strong>TOTAL:</strong>
                   <span>{formatCurrency(calculos.gastosPorLote.total)}</span>
                 </div>
+                <div className="resultado-item">
+                  <strong>SAT 30%:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.sat30PorLote)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Ganancia 30%:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.ganancia30PorLote)}</span>
+                </div>
               </div>
 
               <h4>Resumen Financiero</h4>
@@ -286,9 +294,29 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <strong>Ganancia 30%:</strong>
                   <span>{formatCurrency(calculos.ganancia30)}</span>
                 </div>
+              </div>
+
+              <h4>Desglose Precio Sugerido por Lote</h4>
+              <div className="resultados-grid desglose-precio">
+                <div className="resultado-item">
+                  <strong>Gastos por lote:</strong>
+                  <span>{formatCurrency(calculos.desglosePrecioSugerido.gastosPorLote)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>+ SAT 30%:</strong>
+                  <span>{formatCurrency(calculos.desglosePrecioSugerido.sat30Monto)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>+ Ganancia 30%:</strong>
+                  <span>{formatCurrency(calculos.desglosePrecioSugerido.ganancia30Monto)}</span>
+                </div>
+                <div className="resultado-item total">
+                  <strong>Subtotal:</strong>
+                  <span>{formatCurrency(calculos.desglosePrecioSugerido.subtotal)}</span>
+                </div>
                 <div className="resultado-item highlight">
-                  <strong>Precio sugerido:</strong>
-                  <span>{formatCurrency(calculos.precioSugerido)}</span>
+                  <strong>Precio sugerido final:</strong>
+                  <span>{formatCurrency(calculos.desglosePrecioSugerido.precioFinal)}</span>
                 </div>
               </div>
 
