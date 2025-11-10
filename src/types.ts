@@ -54,15 +54,16 @@ export function calcularProyecto(
   // O: totalGastoPorLote * (1 + 0.30) * (1 + 0.30)
   const precioConGanancia = totalGastoPorLote * 1.3;
   const precioConSAT = precioConGanancia * 1.3;
-  const precioSugerido = Math.ceil(precioConSAT);
+  // Redondear a miles (ej: 94158 -> 95000)
+  const precioSugerido = Math.ceil(precioConSAT / 1000) * 1000;
 
   // Desglose detallado del precio sugerido
-  const sat30Monto = totalGastoPorLote * 0.3; // SAT sobre ganancias
-  const ganancia30Monto = (totalGastoPorLote + sat30Monto) * 0.3; // Ganancia deseada
+  const ganancia30Monto = totalGastoPorLote * 0.3; // SAT sobre ganancias
+  const sat30Monto = (totalGastoPorLote + ganancia30Monto) * 0.3; // Ganancia deseada
   const subtotalAntes = totalGastoPorLote + sat30Monto + ganancia30Monto;
 
   // Calcular gasto total
-  const gastoTotal = precioAdquisicion + permisos + totalLuz + totalAgua + topografia + (maquina * totalLotes);
+  const gastoTotal = precioAdquisicion + permisos + totalLuz + totalAgua + topografia + (maquina * totalLotes) + (sat30Monto * totalLotes);
 
   // Calcular ingreso total
   const ingresoTotal = precioSugerido * totalLotes;
@@ -74,10 +75,10 @@ export function calcularProyecto(
   const sat30 = gananciaBruta * 0.30;
 
   // Calcular ganancia neta
-  const gananciaNeta = gananciaBruta - sat30;
+  const gananciaNeta = gananciaBruta;
 
   // Calcular 30% de ganancia deseada sobre inversión
-  const ganancia30 = gastoTotal * 0.30;
+  const ganancia30 = precioAdquisicion * 1.30;
 
   return {
     totalLotes,

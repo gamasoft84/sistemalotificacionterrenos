@@ -99,11 +99,15 @@
 
 .resultado-item.highlight {
   background: #667eea;
+  font-size: 1.2rem;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
 .resultado-item.highlight strong,
 .resultado-item.highlight span {
   color: white;
+  font-weight: bold;
 }
 
 .resultado-item.success {
@@ -145,6 +149,11 @@
   background: white;
   border-left: 3px solid #667eea;
   font-size: 1.05rem;
+}
+
+.desglose-precio .resultado-item.highlight {
+  background: #667eea !important;
+  border-left: 3px solid #4a5bbd;
 }
 
 .form-actions {

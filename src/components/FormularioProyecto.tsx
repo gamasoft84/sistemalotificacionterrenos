@@ -277,14 +277,14 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
               </div>
 
               <h4>Resumen Financiero</h4>
-              <div className="resultados-grid">
-                <div className="resultado-item">
-                  <strong>SAT 30%:</strong>
-                  <span>{formatCurrency(calculos.sat30)}</span>
-                </div>
+              <div className="resultados-grid">                
                 <div className="resultado-item">
                   <strong>Ganancia 30%:</strong>
                   <span>{formatCurrency(calculos.ganancia30)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>SAT 30%:</strong>
+                  <span>{formatCurrency(calculos.sat30)}</span>
                 </div>
               </div>
 
@@ -295,13 +295,13 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <span>{formatCurrency(calculos.desglosePrecioSugerido.gastosPorLote)}</span>
                 </div>
                 <div className="resultado-item">
-                  <strong>+ SAT 30%:</strong>
-                  <span>{formatCurrency(calculos.desglosePrecioSugerido.sat30Monto)}</span>
-                </div>
-                <div className="resultado-item">
                   <strong>+ Ganancia 30%:</strong>
                   <span>{formatCurrency(calculos.desglosePrecioSugerido.ganancia30Monto)}</span>
                 </div>
+                <div className="resultado-item">
+                  <strong>+ SAT 30%:</strong>
+                  <span>{formatCurrency(calculos.desglosePrecioSugerido.sat30Monto)}</span>
+                </div>                
                 <div className="resultado-item total">
                   <strong>Subtotal:</strong>
                   <span>{formatCurrency(calculos.desglosePrecioSugerido.subtotal)}</span>
