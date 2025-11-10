@@ -13,6 +13,7 @@ export interface Proyecto {
   otros: number;
   precioSugeridoManual?: number;
   fechaCreacion: Date;
+  notas?: string;
 }
 
 export class VentaTerrenosDB extends Dexie {

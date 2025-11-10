@@ -7,8 +7,23 @@
 
 .formulario-container h2 {
   color: #667eea;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.5rem;
   font-size: 2rem;
+}
+
+.atajos-info {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.atajos-info kbd {
+  background: #f4f4f4;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-family: monospace;
+  font-size: 0.85rem;
 }
 
 .form-grid {
@@ -59,6 +74,27 @@
 }
 
 .form-group input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+.textarea-notas {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.3s ease;
+  min-height: 100px;
+}
+
+.textarea-notas:focus {
   outline: none;
   border-color: #667eea;
 }
@@ -138,6 +174,114 @@
   font-weight: 500;
 }
 
+/* Simulador de Escenarios */
+.simulador-seccion {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.simulador-seccion h4 {
+  color: #667eea;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.simulador-descripcion {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+
+.simulador-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.escenario-card {
+  background: white;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.3s ease;
+}
+
+.escenario-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.escenario-header {
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.porcentaje-positivo {
+  background: #d4edda;
+  color: #2b8a3e;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.porcentaje-negativo {
+  background: #ffe3e3;
+  color: #c92a2a;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.escenario-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.escenario-dato {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.escenario-dato:last-child {
+  border-bottom: none;
+}
+
+.escenario-dato small {
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.escenario-dato strong {
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.escenario-dato span {
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.text-success {
+  color: #2b8a3e !important;
+  font-weight: 600;
+}
+
+.text-warning {
+  color: #e67700 !important;
+}
+
+.text-danger {
+  color: #c92a2a !important;
+}
+
 .desglose-precio {
   background: #f0f4ff;
   padding: 1rem;
@@ -205,5 +349,21 @@
 
   .formulario-container h2 {
     font-size: 1.5rem;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+
+  .desglose-precio .desglose-item {
+    font-size: 0.85rem;
+  }
+
+  .simulador-grid {
+    grid-template-columns: 1fr;
   }
 }

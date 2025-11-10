@@ -10,11 +10,158 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.header-acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .lista-header h2 {
   color: #667eea;
   font-size: 2rem;
+}
+
+.atajos-info {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.atajos-info kbd {
+  background: #f4f4f4;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+/* Filtros y búsqueda */
+.filtros-container {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border: 1px solid #e0e0e0;
+}
+
+.filtro-busqueda {
+  margin-bottom: 1rem;
+}
+
+.input-busqueda {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  transition: border-color 0.3s ease;
+}
+
+.input-busqueda:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.filtros-controles {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.filtro-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filtro-grupo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+}
+
+.select-ordenamiento,
+.input-filtro {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  background: white;
+  min-width: 150px;
+  transition: border-color 0.3s ease;
+}
+
+.select-ordenamiento:focus,
+.input-filtro:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.btn-limpiar-filtros {
+  padding: 0.5rem 1rem;
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  white-space: nowrap;
+}
+
+.btn-limpiar-filtros:hover {
+  background: #ee5a52;
+}
+
+.btn-comparar {
+  padding: 0.5rem 1rem;
+  background: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.btn-comparar:hover {
+  background: #45a049;
+}
+
+.seleccion-info {
+  background: #e3f2fd;
+  padding: 1rem;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  border: 1px solid #2196f3;
+  color: #1565c0;
+  font-weight: 600;
+}
+
+.btn-limpiar-seleccion {
+  padding: 0.5rem 1rem;
+  background: #ff9800;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.3s ease;
+}
+
+.btn-limpiar-seleccion:hover {
+  background: #f57c00;
 }
 
 .empty-state {
@@ -47,6 +194,30 @@
   padding: 1.5rem;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
+}
+
+.proyecto-checkbox {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 5;
+}
+
+.proyecto-checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.proyecto-contenido {
+  padding-left: 2rem;
+  cursor: pointer;
+}
+
+.proyecto-card.comparando {
+  background: #e3f2fd;
+  border-color: #2196f3;
 }
 
 .proyecto-card:hover {
@@ -60,10 +231,54 @@
   background: #e8ebf7;
 }
 
+/* Indicadores de rentabilidad */
+.proyecto-card.rentabilidad-alta {
+  border-left: 5px solid #51cf66;
+}
+
+.proyecto-card.rentabilidad-media {
+  border-left: 5px solid #ffd43b;
+}
+
+.proyecto-card.rentabilidad-baja {
+  border-left: 5px solid #ff6b6b;
+}
+
+.proyecto-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
 .proyecto-card h3 {
   color: #333;
   margin-bottom: 0.5rem;
   font-size: 1.3rem;
+  flex: 1;
+}
+
+.badge-rentabilidad {
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-rentabilidad.alta {
+  background: #d3f9d8;
+  color: #2b8a3e;
+}
+
+.badge-rentabilidad.media {
+  background: #fff3bf;
+  color: #e67700;
+}
+
+.badge-rentabilidad.baja {
+  background: #ffe3e3;
+  color: #c92a2a;
 }
 
 .proyecto-fecha {
@@ -169,6 +384,17 @@
 
 .detalle-seccion {
   margin-bottom: 2rem;
+}
+
+.notas-contenido {
+  background: white;
+  padding: 1rem;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  color: #555;
+  font-size: 0.95rem;
 }
 
 .detalle-seccion table {
@@ -279,8 +505,36 @@
     font-size: 1.5rem;
   }
 
+  .header-acciones {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filtros-controles {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .select-ordenamiento,
+  .input-filtro {
+    width: 100%;
+  }
+
+  .proyectos-grid {
+    grid-template-columns: 1fr;
+  }
+
   .proyecto-card {
     padding: 1rem;
+  }
+
+  .proyecto-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .badge-rentabilidad {
+    margin-top: 0.5rem;
   }
 
   .proyecto-acciones {
@@ -289,5 +543,9 @@
 
   .proyecto-acciones button {
     width: 100%;
+  }
+
+  .proyecto-detalle {
+    max-height: none;
   }
 }

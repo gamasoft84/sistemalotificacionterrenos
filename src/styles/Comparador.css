@@ -1,0 +1,167 @@
+.comparador-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.comparador-container {
+  background: white;
+  border-radius: 12px;
+  max-width: 1400px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.comparador-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2rem;
+  border-bottom: 2px solid #e0e0e0;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 10;
+}
+
+.comparador-header h2 {
+  color: #667eea;
+  margin: 0;
+}
+
+.btn-cerrar {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease;
+}
+
+.btn-cerrar:hover {
+  background: #ee5a52;
+}
+
+.comparador-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.comparador-card {
+  background: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.comparador-card h3 {
+  color: #333;
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+  border-bottom: 3px solid #667eea;
+  padding-bottom: 0.5rem;
+}
+
+.comparador-seccion {
+  margin-bottom: 1.5rem;
+}
+
+.comparador-seccion h4 {
+  color: #667eea;
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.comparador-dato {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.comparador-dato:last-child {
+  border-bottom: none;
+}
+
+.comparador-dato span {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.comparador-dato strong {
+  color: #333;
+  font-size: 1rem;
+}
+
+.comparador-dato.highlight {
+  background: #fff3cd;
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin: 0.5rem 0;
+}
+
+.comparador-dato.highlight strong {
+  font-size: 1.1rem;
+}
+
+.comparador-dato-small {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.text-success {
+  color: #2b8a3e !important;
+}
+
+.text-warning {
+  color: #e67700 !important;
+}
+
+.text-danger {
+  color: #c92a2a !important;
+}
+
+.comparador-mensaje {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: #999;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .comparador-grid {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+
+  .comparador-header {
+    padding: 1rem;
+  }
+
+  .comparador-card {
+    padding: 1rem;
+  }
+}

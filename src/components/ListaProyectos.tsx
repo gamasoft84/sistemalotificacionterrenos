@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import type { Proyecto } from '../db';
 import { db } from '../db';
 import { calcularProyecto } from '../types';
+import { ComparadorProyectos } from './ComparadorProyectos';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -16,22 +17,39 @@ interface ListaProyectosProps {
 export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuevo, refresh }) => {
   const [proyectos, setProyectos] = useState<Proyecto[]>([]);
   const [proyectoSeleccionado, setProyectoSeleccionado] = useState<Proyecto | null>(null);
+  const [busqueda, setBusqueda] = useState('');
+  const [ordenamiento, setOrdenamiento] = useState<'nombre' | 'fecha' | 'ganancia'>('fecha');
+  const [filtroGananciaMin, setFiltroGananciaMin] = useState<number | ''>('');
+  const [filtroGananciaMax, setFiltroGananciaMax] = useState<number | ''>('');
+  const [proyectosComparar, setProyectosComparar] = useState<Proyecto[]>([]);
+  const [mostrarComparador, setMostrarComparador] = useState(false);
 
   useEffect(() => {
     cargarProyectos();
   }, [refresh]);
 
   const cargarProyectos = async () => {
-    const todosLosProyectos = await db.proyectos.toArray();
-    setProyectos(todosLosProyectos);
+    try {
+      const todosLosProyectos = await db.proyectos.toArray();
+      setProyectos(todosLosProyectos);
+    } catch (error) {
+      console.error('Error al cargar proyectos:', error);
+      alert('❌ Error al cargar los proyectos. Recargue la página.');
+    }
   };
 
   const eliminarProyecto = async (id: number) => {
-    if (window.confirm('¿Está seguro de eliminar este proyecto?')) {
-      await db.proyectos.delete(id);
-      cargarProyectos();
-      if (proyectoSeleccionado?.id === id) {
-        setProyectoSeleccionado(null);
+    if (window.confirm('⚠️ ¿Está seguro de eliminar este proyecto? Esta acción no se puede deshacer.')) {
+      try {
+        await db.proyectos.delete(id);
+        alert('✅ Proyecto eliminado exitosamente');
+        cargarProyectos();
+        if (proyectoSeleccionado?.id === id) {
+          setProyectoSeleccionado(null);
+        }
+      } catch (error) {
+        console.error('Error al eliminar proyecto:', error);
+        alert('❌ Error al eliminar el proyecto. Por favor, intente nuevamente.');
       }
     }
   };
@@ -208,14 +226,266 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
     XLSX.writeFile(wb, `${proyecto.nombre.replace(/\s/g, '_')}.xlsx`);
   };
 
+  // Filtrar y ordenar proyectos
+  const proyectosFiltrados = proyectos
+    .filter(proyecto => {
+      // Filtro por búsqueda
+      const nombreCoincide = proyecto.nombre.toLowerCase().includes(busqueda.toLowerCase());
+      
+      // Filtro por ganancia
+      const calculos = calcularConPrecioManual(proyecto);
+      const gananciaCumple = 
+        (filtroGananciaMin === '' || calculos.gananciaNeta >= filtroGananciaMin) &&
+        (filtroGananciaMax === '' || calculos.gananciaNeta <= filtroGananciaMax);
+      
+      return nombreCoincide && gananciaCumple;
+    })
+    .sort((a, b) => {
+      if (ordenamiento === 'nombre') {
+        return a.nombre.localeCompare(b.nombre);
+      } else if (ordenamiento === 'fecha') {
+        const fechaA = a.fechaCreacion ? new Date(a.fechaCreacion).getTime() : 0;
+        const fechaB = b.fechaCreacion ? new Date(b.fechaCreacion).getTime() : 0;
+        return fechaB - fechaA; // Más reciente primero
+      } else if (ordenamiento === 'ganancia') {
+        const gananciaA = calcularConPrecioManual(a).gananciaNeta;
+        const gananciaB = calcularConPrecioManual(b).gananciaNeta;
+        return gananciaB - gananciaA; // Mayor ganancia primero
+      }
+      return 0;
+    });
+
+  const exportarTodos = () => {
+    try {
+      if (proyectos.length === 0) {
+        alert('⚠️ No hay proyectos para exportar');
+        return;
+      }
+
+      const datosExportar = proyectos.map(proyecto => ({
+        ...proyecto,
+        fechaCreacion: proyecto.fechaCreacion.toISOString()
+      }));
+
+      const dataStr = JSON.stringify(datosExportar, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `proyectos_backup_${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      
+      alert('✅ Proyectos exportados exitosamente');
+    } catch (error) {
+      console.error('Error al exportar:', error);
+      alert('❌ Error al exportar proyectos');
+    }
+  };
+
+  const importarProyectos = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    
+    input.onchange = async (e: Event) => {
+      const target = e.target as HTMLInputElement;
+      const file = target.files?.[0];
+      
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const proyectosImportados = JSON.parse(text) as Proyecto[];
+        
+        if (!Array.isArray(proyectosImportados)) {
+          throw new Error('Formato de archivo inválido');
+        }
+
+        const confirmar = confirm(`¿Desea importar ${proyectosImportados.length} proyecto(s)? Esto NO eliminará los proyectos existentes.`);
+        
+        if (confirmar) {
+          for (const proyecto of proyectosImportados) {
+            // Convertir fechaCreacion de string a Date
+            const proyectoAImportar = {
+              ...proyecto,
+              fechaCreacion: new Date(proyecto.fechaCreacion),
+              id: undefined // Generar nuevo ID
+            };
+            await db.proyectos.add(proyectoAImportar);
+          }
+          
+          alert(`✅ ${proyectosImportados.length} proyecto(s) importado(s) exitosamente`);
+          cargarProyectos();
+        }
+      } catch (error) {
+        console.error('Error al importar:', error);
+        alert('❌ Error al importar proyectos. Verifique que el archivo sea válido.');
+      }
+    };
+    
+    input.click();
+  };
+
+  const exportarTodosExcel = () => {
+    try {
+      if (proyectos.length === 0) {
+        alert('⚠️ No hay proyectos para exportar');
+        return;
+      }
+
+      const datosExcel = proyectos.map(proyecto => {
+        const calculos = calcularConPrecioManual(proyecto);
+        return {
+          'Nombre': proyecto.nombre,
+          'Fecha Creación': new Date(proyecto.fechaCreacion).toLocaleDateString('es-MX'),
+          'Precio Adquisición': proyecto.precioAdquisicion,
+          'Hectáreas': proyecto.noHectareas,
+          'Lotes/Hectárea': proyecto.lotesPorHectarea,
+          'Total Lotes': calculos.totalLotes,
+          'Permisos': proyecto.permisos,
+          'Luz': proyecto.totalLuz,
+          'Agua': proyecto.totalAgua,
+          'Topografía': proyecto.topografia,
+          'Otros': proyecto.otros,
+          'Gasto Total': calculos.gastoTotal,
+          'Precio Sugerido': calculos.precioSugerido,
+          'Ingreso Total': calculos.ingresoTotal,
+          'Ganancia Neta': calculos.gananciaNeta,
+          'Margen %': ((calculos.gananciaNeta / calculos.gastoTotal) * 100).toFixed(2),
+          'Notas': proyecto.notas || ''
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(datosExcel);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Todos los Proyectos');
+      XLSX.writeFile(wb, `todos_proyectos_${new Date().toISOString().split('T')[0]}.xlsx`);
+      
+      alert('✅ Proyectos exportados a Excel exitosamente');
+    } catch (error) {
+      console.error('Error al exportar a Excel:', error);
+      alert('❌ Error al exportar proyectos');
+    }
+  };
+
   return (
     <div className="lista-container">
       <div className="lista-header">
         <h2>Proyectos Guardados</h2>
-        <button onClick={onNuevo} className="btn-primary">
-          + Nuevo Proyecto
-        </button>
+        <div className="header-acciones">
+          {proyectos.length > 0 && (
+            <>
+              {proyectosComparar.length > 0 && (
+                <button 
+                  onClick={() => setMostrarComparador(true)} 
+                  className="btn-comparar"
+                  title={`Comparar ${proyectosComparar.length} proyecto(s)`}
+                >
+                  ⚖️ Comparar ({proyectosComparar.length})
+                </button>
+              )}
+              <button onClick={exportarTodosExcel} className="btn-secondary" title="Exportar todos a Excel">
+                📊 Excel
+              </button>
+              <button onClick={exportarTodos} className="btn-secondary" title="Exportar backup JSON">
+                💾 Exportar
+              </button>
+              <button onClick={importarProyectos} className="btn-secondary" title="Importar desde JSON">
+                📥 Importar
+              </button>
+            </>
+          )}
+          <button onClick={onNuevo} className="btn-primary" title="Atajo: Ctrl+N">
+            + Nuevo Proyecto
+          </button>
+        </div>
       </div>
+      
+      {proyectos.length > 0 && (
+        <>
+          <p className="atajos-info">
+            💡 Tip: Usa <kbd>Ctrl+N</kbd> para crear un nuevo proyecto
+            {proyectos.length >= 2 && ' | Selecciona proyectos con checkbox para compararlos'}
+          </p>
+          {proyectosComparar.length > 0 && (
+            <div className="seleccion-info">
+              ✓ {proyectosComparar.length} proyecto(s) seleccionado(s) para comparar
+              <button 
+                onClick={() => setProyectosComparar([])} 
+                className="btn-limpiar-seleccion"
+              >
+                Limpiar selección
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Barra de búsqueda y filtros */}
+      {proyectos.length > 0 && (
+        <div className="filtros-container">
+          <div className="filtro-busqueda">
+            <input
+              type="text"
+              placeholder="🔍 Buscar por nombre..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              className="input-busqueda"
+            />
+          </div>
+          
+          <div className="filtros-controles">
+            <div className="filtro-grupo">
+              <label>Ordenar por:</label>
+              <select 
+                value={ordenamiento} 
+                onChange={(e) => setOrdenamiento(e.target.value as 'nombre' | 'fecha' | 'ganancia')}
+                className="select-ordenamiento"
+              >
+                <option value="fecha">Más reciente</option>
+                <option value="ganancia">Mayor ganancia</option>
+                <option value="nombre">Nombre A-Z</option>
+              </select>
+            </div>
+
+            <div className="filtro-grupo">
+              <label>Ganancia mín:</label>
+              <input
+                type="number"
+                placeholder="$0"
+                value={filtroGananciaMin}
+                onChange={(e) => setFiltroGananciaMin(e.target.value === '' ? '' : Number(e.target.value))}
+                className="input-filtro"
+              />
+            </div>
+
+            <div className="filtro-grupo">
+              <label>Ganancia máx:</label>
+              <input
+                type="number"
+                placeholder="Sin límite"
+                value={filtroGananciaMax}
+                onChange={(e) => setFiltroGananciaMax(e.target.value === '' ? '' : Number(e.target.value))}
+                className="input-filtro"
+              />
+            </div>
+
+            {(busqueda || filtroGananciaMin !== '' || filtroGananciaMax !== '') && (
+              <button 
+                onClick={() => {
+                  setBusqueda('');
+                  setFiltroGananciaMin('');
+                  setFiltroGananciaMax('');
+                }}
+                className="btn-limpiar-filtros"
+              >
+                Limpiar filtros
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {proyectos.length === 0 ? (
         <div className="empty-state">
@@ -224,31 +494,80 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
             Crear primer proyecto
           </button>
         </div>
+      ) : proyectosFiltrados.length === 0 ? (
+        <div className="empty-state">
+          <p>No se encontraron proyectos con los filtros aplicados</p>
+          <button 
+            onClick={() => {
+              setBusqueda('');
+              setFiltroGananciaMin('');
+              setFiltroGananciaMax('');
+            }}
+            className="btn-secondary"
+          >
+            Limpiar filtros
+          </button>
+        </div>
       ) : (
         <div className="proyectos-grid">
           <div className="proyectos-lista">
-            {proyectos.map((proyecto) => {
+            {proyectosFiltrados.map((proyecto) => {
               const calculos = calcularConPrecioManual(proyecto);
+              
+              // Calcular nivel de rentabilidad
+              const margenRentabilidad = (calculos.gananciaNeta / calculos.gastoTotal) * 100;
+              let nivelRentabilidad = 'baja';
+              if (margenRentabilidad >= 50) {
+                nivelRentabilidad = 'alta';
+              } else if (margenRentabilidad >= 25) {
+                nivelRentabilidad = 'media';
+              }
+
+              const estaSeleccionado = proyectosComparar.some(p => p.id === proyecto.id);
 
               return (
                 <div
                   key={proyecto.id}
-                  className={`proyecto-card ${proyectoSeleccionado?.id === proyecto.id ? 'selected' : ''}`}
-                  onClick={() => verDetalle(proyecto)}
+                  className={`proyecto-card rentabilidad-${nivelRentabilidad} ${proyectoSeleccionado?.id === proyecto.id ? 'selected' : ''} ${estaSeleccionado ? 'comparando' : ''}`}
                 >
-                  <h3>{proyecto.nombre}</h3>
-                  <div className="proyecto-fecha">
-                    <small>Creado: {formatDate(proyecto.fechaCreacion)}</small>
+                  <div className="proyecto-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={estaSeleccionado}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        if (estaSeleccionado) {
+                          setProyectosComparar(proyectosComparar.filter(p => p.id !== proyecto.id));
+                        } else {
+                          setProyectosComparar([...proyectosComparar, proyecto]);
+                        }
+                      }}
+                      title="Seleccionar para comparar"
+                    />
                   </div>
-                  <div className="proyecto-info">
-                    <div>
-                      <strong>Total Lotes:</strong> {calculos.totalLotes}
+                  <div onClick={() => verDetalle(proyecto)} className="proyecto-contenido">
+                    <div className="proyecto-header">
+                      <h3>{proyecto.nombre}</h3>
+                      <span className={`badge-rentabilidad ${nivelRentabilidad}`}>
+                        {nivelRentabilidad === 'alta' ? '🟢 Alta' : nivelRentabilidad === 'media' ? '🟡 Media' : '🔴 Baja'}
+                      </span>
                     </div>
-                    <div>
-                      <strong>Precio Sugerido:</strong> {formatCurrency(calculos.precioSugerido)}
+                    <div className="proyecto-fecha">
+                      <small>Creado: {formatDate(proyecto.fechaCreacion)}</small>
                     </div>
-                    <div>
-                      <strong>Ganancia Neta:</strong> {formatCurrency(calculos.gananciaNeta)}
+                    <div className="proyecto-info">
+                      <div>
+                        <strong>Total Lotes:</strong> {calculos.totalLotes}
+                      </div>
+                      <div>
+                        <strong>Precio Sugerido:</strong> {formatCurrency(calculos.precioSugerido)}
+                      </div>
+                      <div>
+                        <strong>Ganancia Neta:</strong> {formatCurrency(calculos.gananciaNeta)}
+                      </div>
+                      <div>
+                        <strong>Margen:</strong> {margenRentabilidad.toFixed(1)}%
+                      </div>
                     </div>
                   </div>
                   <div className="proyecto-acciones">
@@ -415,12 +734,28 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                         ⚠️ La ganancia neta ({formatCurrency(calculos.gananciaNeta)}) es menor al 30% deseado ({formatCurrency(calculos.ganancia30)})
                       </div>
                     )}
+
+                    {proyectoSeleccionado.notas && (
+                      <div className="detalle-seccion">
+                        <h4>Notas / Observaciones</h4>
+                        <div className="notas-contenido">
+                          {proyectoSeleccionado.notas}
+                        </div>
+                      </div>
+                    )}
                   </>
                 );
               })()}
             </div>
           )}
         </div>
+      )}
+
+      {mostrarComparador && proyectosComparar.length > 0 && (
+        <ComparadorProyectos
+          proyectos={proyectosComparar}
+          onCerrar={() => setMostrarComparador(false)}
+        />
       )}
     </div>
   );

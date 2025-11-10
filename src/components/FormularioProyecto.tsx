@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { Proyecto } from '../db';
 import { calcularProyecto, type CalculosProyecto } from '../types';
 import '../styles/Formulario.css';
@@ -14,6 +14,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
   onGuardar,
   onCancelar
 }) => {
+  const formRef = useRef<HTMLFormElement>(null);
   const [nombre, setNombre] = useState('');
   const [precioAdquisicion, setPrecioAdquisicion] = useState(0);
   const [noHectareas, setNoHectareas] = useState(0);
@@ -25,8 +26,22 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
   const [otros, setOtros] = useState(0);
   const [maquina, setMaquina] = useState(10000);
   const [precioSugeridoManual, setPrecioSugeridoManual] = useState<number | undefined>(undefined);
+  const [notas, setNotas] = useState('');
 
   const [calculos, setCalculos] = useState<CalculosProyecto | null>(null);
+
+  // Atajo de teclado Ctrl+S para guardar
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === 's') {
+        e.preventDefault();
+        formRef.current?.requestSubmit();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     if (proyectoEditar) {
@@ -40,6 +55,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       setTopografia(proyectoEditar.topografia);
       setOtros(proyectoEditar.otros);
       setPrecioSugeridoManual(proyectoEditar.precioSugeridoManual);
+      setNotas(proyectoEditar.notas || '');
     }
   }, [proyectoEditar]);
 
@@ -86,6 +102,44 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validaciones
+    if (!nombre.trim()) {
+      alert('⚠️ El nombre del proyecto es obligatorio');
+      return;
+    }
+    
+    if (precioAdquisicion <= 0) {
+      alert('⚠️ El precio de adquisición debe ser mayor a 0');
+      return;
+    }
+    
+    if (noHectareas <= 0) {
+      alert('⚠️ El número de hectáreas debe ser mayor a 0');
+      return;
+    }
+    
+    if (lotesPorHectarea <= 0) {
+      alert('⚠️ Los lotes por hectárea deben ser mayor a 0');
+      return;
+    }
+    
+    // Validar que no haya valores negativos
+    if (permisos < 0 || totalLuz < 0 || totalAgua < 0 || topografia < 0 || otros < 0) {
+      alert('⚠️ Los valores no pueden ser negativos');
+      return;
+    }
+    
+    // Alerta si la ganancia es negativa o muy baja
+    if (calculos && calculos.gananciaNeta < 0) {
+      if (!confirm('⚠️ ALERTA: Este proyecto tiene ganancia NEGATIVA. ¿Desea continuar de todos modos?')) {
+        return;
+      }
+    } else if (calculos && calculos.gananciaNeta < calculos.gastoTotal * 0.1) {
+      if (!confirm('⚠️ La ganancia es menor al 10% del gasto total. ¿Desea continuar?')) {
+        return;
+      }
+    }
+    
     const proyecto: Omit<Proyecto, 'id' | 'fechaCreacion'> = {
       nombre,
       precioAdquisicion,
@@ -96,7 +150,8 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       totalAgua,
       topografia,
       otros,
-      precioSugeridoManual
+      precioSugeridoManual,
+      notas
     };
 
     onGuardar(proyecto, proyectoEditar?.id);
@@ -120,8 +175,9 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
   return (
     <div className="formulario-container">
       <h2>{proyectoEditar ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h2>
+      <p className="atajos-info">💡 Tip: Usa <kbd>Ctrl+S</kbd> para guardar o <kbd>Esc</kbd> para cancelar</p>
       
-      <form onSubmit={handleSubmit}>
+      <form ref={formRef} onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="form-section">
             <h3>Datos del Proyecto</h3>
@@ -241,6 +297,17 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                 required
                 min="0"
                 step="0.01"
+              />
+            </div>
+
+            <div className="form-group form-group-full">
+              <label>Notas / Observaciones</label>
+              <textarea
+                value={notas}
+                onChange={(e) => setNotas(e.target.value)}
+                placeholder="Agrega comentarios, detalles o recordatorios sobre este proyecto..."
+                rows={4}
+                className="textarea-notas"
               />
             </div>
           </div>
@@ -387,6 +454,55 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   ⚠️ La ganancia neta ({formatCurrency(calculos.gananciaNeta)}) es menor al 30% deseado ({formatCurrency(calculos.ganancia30)})
                 </div>
               )}
+
+              {/* Simulador de Escenarios */}
+              <div className="simulador-seccion">
+                <h4>🎯 Simulador de Escenarios</h4>
+                <p className="simulador-descripcion">
+                  ¿Qué pasa si cambias el precio de venta?
+                </p>
+                
+                <div className="simulador-grid">
+                  {[-20, -10, 10, 20].map(porcentaje => {
+                    const precioSimulado = Math.round(calculos.precioSugerido * (1 + porcentaje / 100) / 1000) * 1000;
+                    const ingresoSimulado = precioSimulado * calculos.totalLotes;
+                    const gananciaSimulada = ingresoSimulado - calculos.gastoTotal;
+                    const margenSimulado = ((gananciaSimulada / calculos.gastoTotal) * 100).toFixed(1);
+
+                    return (
+                      <div key={porcentaje} className="escenario-card">
+                        <div className="escenario-header">
+                          <span className={porcentaje < 0 ? 'porcentaje-negativo' : 'porcentaje-positivo'}>
+                            {porcentaje > 0 ? '+' : ''}{porcentaje}%
+                          </span>
+                        </div>
+                        <div className="escenario-datos">
+                          <div className="escenario-dato">
+                            <small>Precio/Lote:</small>
+                            <strong>{formatCurrency(precioSimulado)}</strong>
+                          </div>
+                          <div className="escenario-dato">
+                            <small>Ingreso:</small>
+                            <span>{formatCurrency(ingresoSimulado)}</span>
+                          </div>
+                          <div className="escenario-dato">
+                            <small>Ganancia:</small>
+                            <span className={gananciaSimulada < 0 ? 'text-danger' : 'text-success'}>
+                              {formatCurrency(gananciaSimulada)}
+                            </span>
+                          </div>
+                          <div className="escenario-dato">
+                            <small>Margen:</small>
+                            <span className={parseFloat(margenSimulado) >= 30 ? 'text-success' : 'text-warning'}>
+                              {margenSimulado}%
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
         </div>
