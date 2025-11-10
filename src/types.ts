@@ -7,6 +7,7 @@ export interface CalculosProyecto {
     luz: number;
     agua: number;
     topografia: number;
+    otros: number;
     total: number;
     sat30PorLote: number;
     ganancia30PorLote: number;
@@ -34,6 +35,7 @@ export function calcularProyecto(
   totalLuz: number,
   totalAgua: number,
   topografia: number,
+  otros: number = 0,
   maquina: number = 10000
 ): CalculosProyecto {
   // Calcular total de lotes
@@ -45,8 +47,9 @@ export function calcularProyecto(
   const luz = totalLuz / totalLotes;
   const agua = totalAgua / totalLotes;
   const topografiaPorLote = topografia / totalLotes;
+  const otrosPorLote = otros / totalLotes;
 
-  const totalGastoPorLote = precioBruto + maquina + permisoPorLote + luz + agua + topografiaPorLote;
+  const totalGastoPorLote = precioBruto + maquina + permisoPorLote + luz + agua + topografiaPorLote + otrosPorLote;
 
   // Calcular precio sugerido
   // Suma de gastos por lote + 30% SAT + 30% ganancia
@@ -63,7 +66,7 @@ export function calcularProyecto(
   const subtotalAntes = totalGastoPorLote + sat30Monto + ganancia30Monto;
 
   // Calcular gasto total
-  const gastoTotal = precioAdquisicion + permisos + totalLuz + totalAgua + topografia + (maquina * totalLotes) + (sat30Monto * totalLotes);
+  const gastoTotal = precioAdquisicion + permisos + totalLuz + totalAgua + topografia + otros + (maquina * totalLotes) + (sat30Monto * totalLotes);
 
   // Calcular ingreso total
   const ingresoTotal = precioSugerido * totalLotes;
@@ -89,6 +92,7 @@ export function calcularProyecto(
       luz,
       agua,
       topografia: topografiaPorLote,
+      otros: otrosPorLote,
       total: totalGastoPorLote,
       sat30PorLote: sat30Monto,
       ganancia30PorLote: ganancia30Monto

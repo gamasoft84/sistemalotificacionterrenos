@@ -63,7 +63,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       proyecto.permisos,
       proyecto.totalLuz,
       proyecto.totalAgua,
-      proyecto.topografia
+      proyecto.topografia,
+      proyecto.otros
     );
 
     // Si hay un precio sugerido manual, recalcular ingreso y ganancia neta

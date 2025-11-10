@@ -22,6 +22,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
   const [totalLuz, setTotalLuz] = useState(0);
   const [totalAgua, setTotalAgua] = useState(0);
   const [topografia, setTopografia] = useState(0);
+  const [otros, setOtros] = useState(0);
   const [maquina, setMaquina] = useState(10000);
   const [precioSugeridoManual, setPrecioSugeridoManual] = useState<number | undefined>(undefined);
 
@@ -37,6 +38,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       setTotalLuz(proyectoEditar.totalLuz);
       setTotalAgua(proyectoEditar.totalAgua);
       setTopografia(proyectoEditar.topografia);
+      setOtros(proyectoEditar.otros);
       setPrecioSugeridoManual(proyectoEditar.precioSugeridoManual);
     }
   }, [proyectoEditar]);
@@ -51,6 +53,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
         totalLuz,
         totalAgua,
         topografia,
+        otros,
         maquina
       );
       
@@ -78,7 +81,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
     } else {
       setCalculos(null);
     }
-  }, [precioAdquisicion, noHectareas, lotesPorHectarea, permisos, totalLuz, totalAgua, topografia, maquina, precioSugeridoManual]);
+  }, [precioAdquisicion, noHectareas, lotesPorHectarea, permisos, totalLuz, totalAgua, topografia, otros, maquina, precioSugeridoManual]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +95,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       totalLuz,
       totalAgua,
       topografia,
+      otros,
       precioSugeridoManual
     };
 
@@ -217,6 +221,18 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
             </div>
 
             <div className="form-group">
+              <label>Otros</label>
+              <input
+                type="number"
+                value={otros}
+                onChange={(e) => setOtros(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
               <label>Maquina (por lote)</label>
               <input
                 type="number"
@@ -266,6 +282,10 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <strong>Topografía:</strong>
                   <span>{formatCurrency(topografia)}</span>
                 </div>
+                <div className="resultado-item">
+                  <strong>Otros:</strong>
+                  <span>{formatCurrency(otros)}</span>
+                </div>
               </div>
 
               <h4>Gastos por Lote</h4>
@@ -293,6 +313,10 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                 <div className="resultado-item">
                   <strong>Topografía:</strong>
                   <span>{formatCurrency(calculos.gastosPorLote.topografia)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Otros:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.otros)}</span>
                 </div>
                 <div className="resultado-item total">
                   <strong>TOTAL:</strong>
