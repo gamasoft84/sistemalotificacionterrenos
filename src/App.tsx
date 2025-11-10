@@ -27,8 +27,7 @@ function App() {
     if (id) {
       // Actualizar proyecto existente
       await db.proyectos.update(id, {
-        ...proyecto,
-        fechaCreacion: new Date()
+        ...proyecto
       });
     } else {
       // Crear nuevo proyecto

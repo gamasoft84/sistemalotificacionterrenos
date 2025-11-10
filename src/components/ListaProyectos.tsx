@@ -55,6 +55,18 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
     }).format(value);
   };
 
+  const formatDate = (date: Date | undefined) => {
+    if (!date) return 'Fecha no disponible';
+    const fecha = date instanceof Date ? date : new Date(date);
+    return new Intl.DateTimeFormat('es-MX', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(fecha);
+  };
+
   const calcularConPrecioManual = (proyecto: Proyecto) => {
     const resultado = calcularProyecto(
       proyecto.precioAdquisicion,
@@ -225,6 +237,9 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                   onClick={() => verDetalle(proyecto)}
                 >
                   <h3>{proyecto.nombre}</h3>
+                  <div className="proyecto-fecha">
+                    <small>Creado: {formatDate(proyecto.fechaCreacion)}</small>
+                  </div>
                   <div className="proyecto-info">
                     <div>
                       <strong>Total Lotes:</strong> {calculos.totalLotes}

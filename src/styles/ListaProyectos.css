@@ -62,8 +62,18 @@
 
 .proyecto-card h3 {
   color: #333;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   font-size: 1.3rem;
+}
+
+.proyecto-fecha {
+  margin-bottom: 1rem;
+}
+
+.proyecto-fecha small {
+  color: #999;
+  font-style: italic;
+  font-size: 0.85rem;
 }
 
 .proyecto-info {
