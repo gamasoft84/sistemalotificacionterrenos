@@ -1,0 +1,283 @@
+.lista-container {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.lista-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.lista-header h2 {
+  color: #667eea;
+  font-size: 2rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.empty-state p {
+  color: #666;
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+
+.proyectos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.proyectos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.proyecto-card {
+  background: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.proyecto-card:hover {
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.proyecto-card.selected {
+  border-color: #667eea;
+  background: #e8ebf7;
+}
+
+.proyecto-card h3 {
+  color: #333;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.proyecto-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: #666;
+}
+
+.proyecto-info strong {
+  color: #333;
+}
+
+.proyecto-acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.proyecto-acciones button {
+  flex: 1;
+  min-width: 80px;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-edit {
+  background: #667eea;
+  color: white;
+}
+
+.btn-edit:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+}
+
+.btn-pdf {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-pdf:hover {
+  background: #c82333;
+  transform: translateY(-2px);
+}
+
+.btn-excel {
+  background: #28a745;
+  color: white;
+}
+
+.btn-excel:hover {
+  background: #218838;
+  transform: translateY(-2px);
+}
+
+.btn-delete {
+  background: #6c757d;
+  color: white;
+}
+
+.btn-delete:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
+}
+
+.proyecto-detalle {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.proyecto-detalle h3 {
+  color: #667eea;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.proyecto-detalle h4 {
+  color: #333;
+  font-size: 1.2rem;
+  margin: 1.5rem 0 1rem 0;
+  border-bottom: 2px solid #667eea;
+  padding-bottom: 0.5rem;
+}
+
+.detalle-seccion {
+  margin-bottom: 2rem;
+}
+
+.detalle-seccion table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.detalle-seccion table tr {
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.detalle-seccion table td {
+  padding: 0.75rem;
+}
+
+.detalle-seccion table td:first-child {
+  color: #666;
+  font-weight: 500;
+}
+
+.detalle-seccion table td:last-child {
+  text-align: right;
+  color: #667eea;
+  font-weight: 600;
+}
+
+.total-row {
+  background: #e8ebf7;
+  font-size: 1.1rem;
+}
+
+.highlight-row {
+  background: #667eea;
+  color: white !important;
+}
+
+.highlight-row td {
+  color: white !important;
+}
+
+.success-row {
+  background: #d4edda;
+}
+
+.success-row td {
+  color: #155724 !important;
+}
+
+.warning-row {
+  background: #fff3cd;
+}
+
+.warning-row td {
+  color: #856404 !important;
+}
+
+.alerta {
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  color: #856404;
+  padding: 1rem;
+  border-radius: 6px;
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+/* Scrollbar personalizada */
+.proyecto-detalle::-webkit-scrollbar {
+  width: 8px;
+}
+
+.proyecto-detalle::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.proyecto-detalle::-webkit-scrollbar-thumb {
+  background: #667eea;
+  border-radius: 4px;
+}
+
+.proyecto-detalle::-webkit-scrollbar-thumb:hover {
+  background: #5568d3;
+}
+
+@media (max-width: 1024px) {
+  .proyectos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .proyecto-detalle {
+    max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .lista-container {
+    padding: 1rem;
+  }
+
+  .lista-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .lista-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .proyecto-card {
+    padding: 1rem;
+  }
+
+  .proyecto-acciones {
+    flex-direction: column;
+  }
+
+  .proyecto-acciones button {
+    width: 100%;
+  }
+}

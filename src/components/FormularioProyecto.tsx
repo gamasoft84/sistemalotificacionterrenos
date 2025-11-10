@@ -1,0 +1,330 @@
+import React, { useState, useEffect } from 'react';
+import type { Proyecto } from '../db';
+import { calcularProyecto, type CalculosProyecto } from '../types';
+import '../styles/Formulario.css';
+
+interface FormularioProyectoProps {
+  proyectoEditar?: Proyecto;
+  onGuardar: (proyecto: Omit<Proyecto, 'id' | 'fechaCreacion'>, id?: number) => void;
+  onCancelar: () => void;
+}
+
+export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
+  proyectoEditar,
+  onGuardar,
+  onCancelar
+}) => {
+  const [nombre, setNombre] = useState('');
+  const [precioAdquisicion, setPrecioAdquisicion] = useState(0);
+  const [noHectareas, setNoHectareas] = useState(0);
+  const [lotesPorHectarea, setLotesPorHectarea] = useState(0);
+  const [permisos, setPermisos] = useState(0);
+  const [totalLuz, setTotalLuz] = useState(0);
+  const [totalAgua, setTotalAgua] = useState(0);
+  const [topografia, setTopografia] = useState(0);
+  const [maquina, setMaquina] = useState(10000);
+
+  const [calculos, setCalculos] = useState<CalculosProyecto | null>(null);
+
+  useEffect(() => {
+    if (proyectoEditar) {
+      setNombre(proyectoEditar.nombre);
+      setPrecioAdquisicion(proyectoEditar.precioAdquisicion);
+      setNoHectareas(proyectoEditar.noHectareas);
+      setLotesPorHectarea(proyectoEditar.lotesPorHectarea);
+      setPermisos(proyectoEditar.permisos);
+      setTotalLuz(proyectoEditar.totalLuz);
+      setTotalAgua(proyectoEditar.totalAgua);
+      setTopografia(proyectoEditar.topografia);
+    }
+  }, [proyectoEditar]);
+
+  useEffect(() => {
+    if (precioAdquisicion > 0 && noHectareas > 0 && lotesPorHectarea > 0) {
+      const resultado = calcularProyecto(
+        precioAdquisicion,
+        noHectareas,
+        lotesPorHectarea,
+        permisos,
+        totalLuz,
+        totalAgua,
+        topografia,
+        maquina
+      );
+      setCalculos(resultado);
+    } else {
+      setCalculos(null);
+    }
+  }, [precioAdquisicion, noHectareas, lotesPorHectarea, permisos, totalLuz, totalAgua, topografia, maquina]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const proyecto: Omit<Proyecto, 'id' | 'fechaCreacion'> = {
+      nombre,
+      precioAdquisicion,
+      noHectareas,
+      lotesPorHectarea,
+      permisos,
+      totalLuz,
+      totalAgua,
+      topografia
+    };
+
+    onGuardar(proyecto, proyectoEditar?.id);
+  };
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('es-MX', {
+      style: 'currency',
+      currency: 'MXN',
+      minimumFractionDigits: 2
+    }).format(value);
+  };
+
+  const formatNumber = (value: number) => {
+    return new Intl.NumberFormat('es-MX', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(value);
+  };
+
+  return (
+    <div className="formulario-container">
+      <h2>{proyectoEditar ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h2>
+      
+      <form onSubmit={handleSubmit}>
+        <div className="form-grid">
+          <div className="form-section">
+            <h3>Datos del Proyecto</h3>
+            
+            <div className="form-group">
+              <label>Nombre del Proyecto</label>
+              <input
+                type="text"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                required
+                placeholder="Ej: Vista Azul"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Precio Adquisición</label>
+              <input
+                type="number"
+                value={precioAdquisicion}
+                onChange={(e) => setPrecioAdquisicion(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>No. Hectáreas</label>
+              <input
+                type="number"
+                value={noHectareas}
+                onChange={(e) => setNoHectareas(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Lotes por Hectárea</label>
+              <input
+                type="number"
+                value={lotesPorHectarea}
+                onChange={(e) => setLotesPorHectarea(Number(e.target.value))}
+                required
+                min="0"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Permisos</label>
+              <input
+                type="number"
+                value={permisos}
+                onChange={(e) => setPermisos(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Total Luz</label>
+              <input
+                type="number"
+                value={totalLuz}
+                onChange={(e) => setTotalLuz(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Total Agua</label>
+              <input
+                type="number"
+                value={totalAgua}
+                onChange={(e) => setTotalAgua(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Topografía</label>
+              <input
+                type="number"
+                value={topografia}
+                onChange={(e) => setTopografia(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Maquina (por lote)</label>
+              <input
+                type="number"
+                value={maquina}
+                onChange={(e) => setMaquina(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+          </div>
+
+          {calculos && (
+            <div className="form-section resultados">
+              <h3>Vista Azul</h3>
+              
+              <div className="resultados-grid">
+                <div className="resultado-item">
+                  <strong>Precio Adquisición:</strong>
+                  <span>{formatCurrency(precioAdquisicion)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>No hectáreas:</strong>
+                  <span>{formatNumber(noHectareas)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Lotes por hectárea:</strong>
+                  <span>{lotesPorHectarea}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Total lotes:</strong>
+                  <span>{calculos.totalLotes}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Permisos:</strong>
+                  <span>{formatCurrency(permisos)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Total Luz:</strong>
+                  <span>{formatCurrency(totalLuz)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Total Agua:</strong>
+                  <span>{formatCurrency(totalAgua)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Topografía:</strong>
+                  <span>{formatCurrency(topografia)}</span>
+                </div>
+              </div>
+
+              <h4>Gastos por Lote</h4>
+              <div className="resultados-grid">
+                <div className="resultado-item">
+                  <strong>Precio bruto:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.precioBruto)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Máquina:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.maquina)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Permiso por lote:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.permisoPorLote)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Luz:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.luz)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Agua:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.agua)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Topografía:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.topografia)}</span>
+                </div>
+                <div className="resultado-item total">
+                  <strong>TOTAL:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.total)}</span>
+                </div>
+              </div>
+
+              <h4>Resumen Financiero</h4>
+              <div className="resultados-grid">
+                <div className="resultado-item">
+                  <strong>SAT 30%:</strong>
+                  <span>{formatCurrency(calculos.sat30)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Ganancia 30%:</strong>
+                  <span>{formatCurrency(calculos.ganancia30)}</span>
+                </div>
+                <div className="resultado-item highlight">
+                  <strong>Precio sugerido:</strong>
+                  <span>{formatCurrency(calculos.precioSugerido)}</span>
+                </div>
+              </div>
+
+              <div className="resultados-grid">
+                <div className="resultado-item">
+                  <strong>Gasto total:</strong>
+                  <span>{formatCurrency(calculos.gastoTotal)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Ingreso total:</strong>
+                  <span>{formatCurrency(calculos.ingresoTotal)}</span>
+                </div>
+                <div className={`resultado-item ${calculos.gananciaNeta >= calculos.ganancia30 ? 'success' : 'warning'}`}>
+                  <strong>Ganancia Neta:</strong>
+                  <span>{formatCurrency(calculos.gananciaNeta)}</span>
+                </div>
+              </div>
+
+              {calculos.gananciaNeta < calculos.ganancia30 && (
+                <div className="alerta">
+                  ⚠️ La ganancia neta ({formatCurrency(calculos.gananciaNeta)}) es menor al 30% deseado ({formatCurrency(calculos.ganancia30)})
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="form-actions">
+          <button type="button" onClick={onCancelar} className="btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" className="btn-primary">
+            {proyectoEditar ? 'Actualizar' : 'Guardar'} Proyecto
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
