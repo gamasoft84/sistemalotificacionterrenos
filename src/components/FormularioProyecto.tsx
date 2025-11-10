@@ -274,14 +274,6 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <strong>TOTAL:</strong>
                   <span>{formatCurrency(calculos.gastosPorLote.total)}</span>
                 </div>
-                <div className="resultado-item">
-                  <strong>SAT 30%:</strong>
-                  <span>{formatCurrency(calculos.gastosPorLote.sat30PorLote)}</span>
-                </div>
-                <div className="resultado-item">
-                  <strong>Ganancia 30%:</strong>
-                  <span>{formatCurrency(calculos.gastosPorLote.ganancia30PorLote)}</span>
-                </div>
               </div>
 
               <h4>Resumen Financiero</h4>
