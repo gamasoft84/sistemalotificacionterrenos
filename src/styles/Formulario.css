@@ -156,6 +156,31 @@
   border-left: 3px solid #4a5bbd;
 }
 
+.editable-precio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.precio-input {
+  background: white;
+  color: #667eea;
+  border: 2px solid white;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-align: right;
+  width: 200px;
+  transition: all 0.3s ease;
+}
+
+.precio-input:focus {
+  outline: none;
+  border-color: #ffd700;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;

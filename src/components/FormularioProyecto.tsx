@@ -23,6 +23,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
   const [totalAgua, setTotalAgua] = useState(0);
   const [topografia, setTopografia] = useState(0);
   const [maquina, setMaquina] = useState(10000);
+  const [precioSugeridoManual, setPrecioSugeridoManual] = useState<number | undefined>(undefined);
 
   const [calculos, setCalculos] = useState<CalculosProyecto | null>(null);
 
@@ -36,6 +37,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       setTotalLuz(proyectoEditar.totalLuz);
       setTotalAgua(proyectoEditar.totalAgua);
       setTopografia(proyectoEditar.topografia);
+      setPrecioSugeridoManual(proyectoEditar.precioSugeridoManual);
     }
   }, [proyectoEditar]);
 
@@ -51,11 +53,32 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
         topografia,
         maquina
       );
-      setCalculos(resultado);
+      
+      // Si hay un precio sugerido manual, recalcular ingreso y ganancia neta
+      if (precioSugeridoManual !== undefined && precioSugeridoManual > 0) {
+        const ingresoTotalActualizado = precioSugeridoManual * resultado.totalLotes;
+        const gananciaBrutaActualizada = ingresoTotalActualizado - resultado.gastoTotal;
+        const sat30Actualizado = gananciaBrutaActualizada * 0.30;
+        const gananciaNeta = gananciaBrutaActualizada;
+        
+        setCalculos({
+          ...resultado,
+          precioSugerido: precioSugeridoManual,
+          desglosePrecioSugerido: {
+            ...resultado.desglosePrecioSugerido,
+            precioFinal: precioSugeridoManual
+          },
+          ingresoTotal: ingresoTotalActualizado,
+          sat30: sat30Actualizado,
+          gananciaNeta
+        });
+      } else {
+        setCalculos(resultado);
+      }
     } else {
       setCalculos(null);
     }
-  }, [precioAdquisicion, noHectareas, lotesPorHectarea, permisos, totalLuz, totalAgua, topografia, maquina]);
+  }, [precioAdquisicion, noHectareas, lotesPorHectarea, permisos, totalLuz, totalAgua, topografia, maquina, precioSugeridoManual]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,7 +91,8 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       permisos,
       totalLuz,
       totalAgua,
-      topografia
+      topografia,
+      precioSugeridoManual
     };
 
     onGuardar(proyecto, proyectoEditar?.id);
@@ -306,9 +330,16 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <strong>Subtotal:</strong>
                   <span>{formatCurrency(calculos.desglosePrecioSugerido.subtotal)}</span>
                 </div>
-                <div className="resultado-item highlight">
+                <div className="resultado-item highlight editable-precio">
                   <strong>Precio sugerido final:</strong>
-                  <span>{formatCurrency(calculos.desglosePrecioSugerido.precioFinal)}</span>
+                  <input
+                    type="number"
+                    value={precioSugeridoManual ?? calculos.desglosePrecioSugerido.precioFinal}
+                    onChange={(e) => setPrecioSugeridoManual(Number(e.target.value))}
+                    className="precio-input"
+                    min="0"
+                    step="1000"
+                  />
                 </div>
               </div>
 

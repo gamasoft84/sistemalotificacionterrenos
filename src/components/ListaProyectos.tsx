@@ -55,8 +55,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
     }).format(value);
   };
 
-  const exportarPDF = (proyecto: Proyecto) => {
-    const calculos = calcularProyecto(
+  const calcularConPrecioManual = (proyecto: Proyecto) => {
+    const resultado = calcularProyecto(
       proyecto.precioAdquisicion,
       proyecto.noHectareas,
       proyecto.lotesPorHectarea,
@@ -65,6 +65,32 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       proyecto.totalAgua,
       proyecto.topografia
     );
+
+    // Si hay un precio sugerido manual, recalcular ingreso y ganancia neta
+    if (proyecto.precioSugeridoManual !== undefined && proyecto.precioSugeridoManual > 0) {
+      const ingresoTotalActualizado = proyecto.precioSugeridoManual * resultado.totalLotes;
+      const gananciaBrutaActualizada = ingresoTotalActualizado - resultado.gastoTotal;
+      const sat30Actualizado = gananciaBrutaActualizada * 0.30;
+      const gananciaNeta = gananciaBrutaActualizada;
+      
+      return {
+        ...resultado,
+        precioSugerido: proyecto.precioSugeridoManual,
+        desglosePrecioSugerido: {
+          ...resultado.desglosePrecioSugerido,
+          precioFinal: proyecto.precioSugeridoManual
+        },
+        ingresoTotal: ingresoTotalActualizado,
+        sat30: sat30Actualizado,
+        gananciaNeta
+      };
+    }
+
+    return resultado;
+  };
+
+  const exportarPDF = (proyecto: Proyecto) => {
+    const calculos = calcularConPrecioManual(proyecto);
 
     const doc = new jsPDF();
 
@@ -130,15 +156,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
   };
 
   const exportarExcel = (proyecto: Proyecto) => {
-    const calculos = calcularProyecto(
-      proyecto.precioAdquisicion,
-      proyecto.noHectareas,
-      proyecto.lotesPorHectarea,
-      proyecto.permisos,
-      proyecto.totalLuz,
-      proyecto.totalAgua,
-      proyecto.topografia
-    );
+    const calculos = calcularConPrecioManual(proyecto);
 
     const datosProyecto = [
       ['Proyecto:', proyecto.nombre],
@@ -197,15 +215,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
         <div className="proyectos-grid">
           <div className="proyectos-lista">
             {proyectos.map((proyecto) => {
-              const calculos = calcularProyecto(
-                proyecto.precioAdquisicion,
-                proyecto.noHectareas,
-                proyecto.lotesPorHectarea,
-                proyecto.permisos,
-                proyecto.totalLuz,
-                proyecto.totalAgua,
-                proyecto.topografia
-              );
+              const calculos = calcularConPrecioManual(proyecto);
 
               return (
                 <div
@@ -272,15 +282,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
             <div className="proyecto-detalle">
               <h3>Detalle: {proyectoSeleccionado.nombre}</h3>
               {(() => {
-                const calculos = calcularProyecto(
-                  proyectoSeleccionado.precioAdquisicion,
-                  proyectoSeleccionado.noHectareas,
-                  proyectoSeleccionado.lotesPorHectarea,
-                  proyectoSeleccionado.permisos,
-                  proyectoSeleccionado.totalLuz,
-                  proyectoSeleccionado.totalAgua,
-                  proyectoSeleccionado.topografia
-                );
+                const calculos = calcularConPrecioManual(proyectoSeleccionado);
 
                 return (
                   <>

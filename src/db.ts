@@ -10,6 +10,7 @@ export interface Proyecto {
   totalLuz: number;
   totalAgua: number;
   topografia: number;
+  precioSugeridoManual?: number;
   fechaCreacion: Date;
 }
 
