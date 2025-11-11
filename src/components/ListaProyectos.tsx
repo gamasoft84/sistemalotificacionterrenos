@@ -102,7 +102,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       const ingresoTotalActualizado = proyecto.precioSugeridoManual * resultado.totalLotes;
       const gananciaBrutaActualizada = ingresoTotalActualizado - resultado.gastoTotal;
       const sat30Actualizado = gananciaBrutaActualizada * 0.30;
-      const gananciaNeta = gananciaBrutaActualizada;
+      const ganancia = gananciaBrutaActualizada;
+      const gananciaNeta = ganancia - proyecto.precioAdquisicion;
       
       return {
         ...resultado,
@@ -113,6 +114,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
         },
         ingresoTotal: ingresoTotalActualizado,
         sat30: sat30Actualizado,
+        ganancia,
         gananciaNeta
       };
     }
@@ -179,6 +181,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
         ['SAT 30%', formatCurrency(calculos.sat30)],
         ['Ganancia 30%', formatCurrency(calculos.ganancia30)],
         ['Precio Sugerido', formatCurrency(calculos.precioSugerido)],
+        ['Ganancia', formatCurrency(calculos.ganancia)],
         ['Ganancia Neta', formatCurrency(calculos.gananciaNeta)]
       ]
     });
@@ -217,6 +220,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       ['SAT 30%', calculos.sat30],
       ['Ganancia 30%', calculos.ganancia30],
       ['Precio Sugerido', calculos.precioSugerido],
+      ['Ganancia', calculos.ganancia],
       ['Ganancia Neta', calculos.gananciaNeta]
     ];
 
@@ -235,8 +239,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       // Filtro por ganancia
       const calculos = calcularConPrecioManual(proyecto);
       const gananciaCumple = 
-        (filtroGananciaMin === '' || calculos.gananciaNeta >= filtroGananciaMin) &&
-        (filtroGananciaMax === '' || calculos.gananciaNeta <= filtroGananciaMax);
+        (filtroGananciaMin === '' || calculos.ganancia >= filtroGananciaMin) &&
+        (filtroGananciaMax === '' || calculos.ganancia <= filtroGananciaMax);
       
       return nombreCoincide && gananciaCumple;
     })
@@ -248,8 +252,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
         const fechaB = b.fechaCreacion ? new Date(b.fechaCreacion).getTime() : 0;
         return fechaB - fechaA; // Más reciente primero
       } else if (ordenamiento === 'ganancia') {
-        const gananciaA = calcularConPrecioManual(a).gananciaNeta;
-        const gananciaB = calcularConPrecioManual(b).gananciaNeta;
+        const gananciaA = calcularConPrecioManual(a).ganancia;
+        const gananciaB = calcularConPrecioManual(b).ganancia;
         return gananciaB - gananciaA; // Mayor ganancia primero
       }
       return 0;
@@ -351,8 +355,9 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
           'Gasto Total': calculos.gastoTotal,
           'Precio Sugerido': calculos.precioSugerido,
           'Ingreso Total': calculos.ingresoTotal,
+          'Ganancia': calculos.ganancia,
           'Ganancia Neta': calculos.gananciaNeta,
-          'Margen %': ((calculos.gananciaNeta / calculos.gastoTotal) * 100).toFixed(2),
+          'Margen %': ((calculos.ganancia / calculos.gastoTotal) * 100).toFixed(2),
           'Notas': proyecto.notas || ''
         };
       });
@@ -514,8 +519,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
             {proyectosFiltrados.map((proyecto) => {
               const calculos = calcularConPrecioManual(proyecto);
               
-              // Calcular nivel de rentabilidad
-              const margenRentabilidad = (calculos.gananciaNeta / calculos.gastoTotal) * 100;
+              // Calcular nivel de rentabilidad basado en ganancia
+              const margenRentabilidad = (calculos.ganancia / calculos.gastoTotal) * 100;
               let nivelRentabilidad = 'baja';
               if (margenRentabilidad >= 50) {
                 nivelRentabilidad = 'alta';
@@ -561,6 +566,9 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                       </div>
                       <div>
                         <strong>Precio Sugerido:</strong> {formatCurrency(calculos.precioSugerido)}
+                      </div>
+                      <div>
+                        <strong>Ganancia:</strong> {formatCurrency(calculos.ganancia)}
                       </div>
                       <div>
                         <strong>Ganancia Neta:</strong> {formatCurrency(calculos.gananciaNeta)}
@@ -721,7 +729,11 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                             <td><strong>Precio Sugerido:</strong></td>
                             <td><strong>{formatCurrency(calculos.precioSugerido)}</strong></td>
                           </tr>
-                          <tr className={calculos.gananciaNeta >= calculos.ganancia30 ? 'success-row' : 'warning-row'}>
+                          <tr className={calculos.ganancia >= calculos.ganancia30 ? 'success-row' : 'warning-row'}>
+                            <td><strong>Ganancia:</strong></td>
+                            <td><strong>{formatCurrency(calculos.ganancia)}</strong></td>
+                          </tr>
+                          <tr>
                             <td><strong>Ganancia Neta:</strong></td>
                             <td><strong>{formatCurrency(calculos.gananciaNeta)}</strong></td>
                           </tr>
@@ -729,9 +741,9 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                       </table>
                     </div>
 
-                    {calculos.gananciaNeta < calculos.ganancia30 && (
+                    {calculos.ganancia < calculos.ganancia30 && (
                       <div className="alerta">
-                        ⚠️ La ganancia neta ({formatCurrency(calculos.gananciaNeta)}) es menor al 30% deseado ({formatCurrency(calculos.ganancia30)})
+                        ⚠️ La ganancia ({formatCurrency(calculos.ganancia)}) es menor al 30% deseado ({formatCurrency(calculos.ganancia30)})
                       </div>
                     )}
 

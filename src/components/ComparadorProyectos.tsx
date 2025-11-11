@@ -32,12 +32,14 @@ export const ComparadorProyectos: React.FC<ComparadorProyectosProps> = ({ proyec
     if (proyecto.precioSugeridoManual !== undefined && proyecto.precioSugeridoManual > 0) {
       const ingresoTotalActualizado = proyecto.precioSugeridoManual * resultado.totalLotes;
       const gananciaBrutaActualizada = ingresoTotalActualizado - resultado.gastoTotal;
-      const gananciaNeta = gananciaBrutaActualizada;
+      const ganancia = gananciaBrutaActualizada;
+      const gananciaNeta = ganancia - proyecto.precioAdquisicion;
       
       return {
         ...resultado,
         precioSugerido: proyecto.precioSugeridoManual,
         ingresoTotal: ingresoTotalActualizado,
+        ganancia,
         gananciaNeta
       };
     }
@@ -56,7 +58,7 @@ export const ComparadorProyectos: React.FC<ComparadorProyectosProps> = ({ proyec
         <div className="comparador-grid">
           {proyectos.map((proyecto) => {
             const calculos = calcularConPrecioManual(proyecto);
-            const margen = ((calculos.gananciaNeta / calculos.gastoTotal) * 100).toFixed(1);
+            const margen = ((calculos.ganancia / calculos.gastoTotal) * 100).toFixed(1);
 
             return (
               <div key={proyecto.id} className="comparador-card">
@@ -91,6 +93,10 @@ export const ComparadorProyectos: React.FC<ComparadorProyectosProps> = ({ proyec
                   <div className="comparador-dato">
                     <span>Ingreso Total:</span>
                     <strong>{formatCurrency(calculos.ingresoTotal)}</strong>
+                  </div>
+                  <div className="comparador-dato">
+                    <span>Ganancia:</span>
+                    <strong>{formatCurrency(calculos.ganancia)}</strong>
                   </div>
                   <div className="comparador-dato highlight">
                     <span>Ganancia Neta:</span>

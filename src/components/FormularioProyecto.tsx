@@ -78,7 +78,8 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
         const ingresoTotalActualizado = precioSugeridoManual * resultado.totalLotes;
         const gananciaBrutaActualizada = ingresoTotalActualizado - resultado.gastoTotal;
         const sat30Actualizado = gananciaBrutaActualizada * 0.30;
-        const gananciaNeta = gananciaBrutaActualizada;
+        const ganancia = gananciaBrutaActualizada;
+        const gananciaNeta = ganancia - precioAdquisicion;
         
         setCalculos({
           ...resultado,
@@ -89,6 +90,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
           },
           ingresoTotal: ingresoTotalActualizado,
           sat30: sat30Actualizado,
+          ganancia,
           gananciaNeta
         });
       } else {
@@ -130,11 +132,11 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
     }
     
     // Alerta si la ganancia es negativa o muy baja
-    if (calculos && calculos.gananciaNeta < 0) {
+    if (calculos && calculos.ganancia < 0) {
       if (!confirm('⚠️ ALERTA: Este proyecto tiene ganancia NEGATIVA. ¿Desea continuar de todos modos?')) {
         return;
       }
-    } else if (calculos && calculos.gananciaNeta < calculos.gastoTotal * 0.1) {
+    } else if (calculos && calculos.ganancia < calculos.gastoTotal * 0.1) {
       if (!confirm('⚠️ La ganancia es menor al 10% del gasto total. ¿Desea continuar?')) {
         return;
       }
@@ -388,19 +390,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                 <div className="resultado-item total">
                   <strong>TOTAL:</strong>
                   <span>{formatCurrency(calculos.gastosPorLote.total)}</span>
-                </div>
-              </div>
-
-              <h4>Resumen Financiero</h4>
-              <div className="resultados-grid">                
-                <div className="resultado-item">
-                  <strong>Ganancia 30%:</strong>
-                  <span>{formatCurrency(calculos.ganancia30)}</span>
-                </div>
-                <div className="resultado-item">
-                  <strong>SAT 30%:</strong>
-                  <span>{formatCurrency(calculos.sat30)}</span>
-                </div>
+                </div>       
               </div>
 
               <h4>Desglose Precio Sugerido por Lote</h4>
@@ -443,15 +433,19 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <strong>Ingreso total:</strong>
                   <span>{formatCurrency(calculos.ingresoTotal)}</span>
                 </div>
-                <div className={`resultado-item ${calculos.gananciaNeta >= calculos.ganancia30 ? 'success' : 'warning'}`}>
+                <div className="resultado-item">
+                  <strong>Ganancia:</strong>
+                  <span>{formatCurrency(calculos.ganancia)}</span>
+                </div>
+                <div className={`resultado-item ${calculos.ganancia >= calculos.ganancia30 ? 'success' : 'warning'}`}>
                   <strong>Ganancia Neta:</strong>
                   <span>{formatCurrency(calculos.gananciaNeta)}</span>
                 </div>
               </div>
 
-              {calculos.gananciaNeta < calculos.ganancia30 && (
+              {calculos.ganancia < calculos.ganancia30 && (
                 <div className="alerta">
-                  ⚠️ La ganancia neta ({formatCurrency(calculos.gananciaNeta)}) es menor al 30% deseado ({formatCurrency(calculos.ganancia30)})
+                  ⚠️ La ganancia ({formatCurrency(calculos.ganancia)}) es menor al 30% deseado ({formatCurrency(calculos.ganancia30)})
                 </div>
               )}
 
