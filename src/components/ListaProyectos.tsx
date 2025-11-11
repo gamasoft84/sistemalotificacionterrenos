@@ -729,11 +729,11 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                             <td><strong>Precio Sugerido:</strong></td>
                             <td><strong>{formatCurrency(calculos.precioSugerido)}</strong></td>
                           </tr>
-                          <tr className={calculos.ganancia >= calculos.ganancia30 ? 'success-row' : 'warning-row'}>
+                          <tr>
                             <td><strong>Ganancia:</strong></td>
                             <td><strong>{formatCurrency(calculos.ganancia)}</strong></td>
                           </tr>
-                          <tr>
+                          <tr className={calculos.ganancia >= calculos.ganancia30 ? 'success-row' : 'warning-row'}>
                             <td><strong>Ganancia Neta:</strong></td>
                             <td><strong>{formatCurrency(calculos.gananciaNeta)}</strong></td>
                           </tr>
