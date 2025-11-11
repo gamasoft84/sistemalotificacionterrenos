@@ -520,7 +520,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
               const calculos = calcularConPrecioManual(proyecto);
               
               // Calcular nivel de rentabilidad basado en ganancia
-              const margenRentabilidad = (calculos.ganancia / calculos.gastoTotal) * 100;
+              const margenRentabilidad = calculos.gananciaNeta * 100 / (calculos.ganancia - calculos.gananciaNeta) ;
               let nivelRentabilidad = 'baja';
               if (margenRentabilidad >= 50) {
                 nivelRentabilidad = 'alta';
