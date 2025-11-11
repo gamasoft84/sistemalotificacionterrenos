@@ -94,7 +94,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       proyecto.totalLuz,
       proyecto.totalAgua,
       proyecto.topografia,
-      proyecto.otros
+      proyecto.otros,
+      proyecto.gastosTitulacion || 0
     );
 
     // Si hay un precio sugerido manual, recalcular ingreso y ganancia neta
@@ -146,7 +147,8 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
         ['Permisos', formatCurrency(proyecto.permisos)],
         ['Total Luz', formatCurrency(proyecto.totalLuz)],
         ['Total Agua', formatCurrency(proyecto.totalAgua)],
-        ['Topografía', formatCurrency(proyecto.topografia)]
+        ['Topografía', formatCurrency(proyecto.topografia)],
+        ['Gastos de Titulación', formatCurrency(proyecto.gastosTitulacion || 0)]
       ]
     });
 
@@ -164,6 +166,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
         ['Luz', formatCurrency(calculos.gastosPorLote.luz)],
         ['Agua', formatCurrency(calculos.gastosPorLote.agua)],
         ['Topografía', formatCurrency(calculos.gastosPorLote.topografia)],
+        ['Titulación', formatCurrency(calculos.gastosPorLote.titulacion)],
         ['TOTAL', formatCurrency(calculos.gastosPorLote.total)]
       ]
     });
@@ -204,6 +207,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       ['Total Luz', proyecto.totalLuz],
       ['Total Agua', proyecto.totalAgua],
       ['Topografía', proyecto.topografia],
+      ['Gastos de Titulación', proyecto.gastosTitulacion || 0],
       [],
       ['Gastos por Lote'],
       ['Precio Bruto', calculos.gastosPorLote.precioBruto],
@@ -212,6 +216,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
       ['Luz', calculos.gastosPorLote.luz],
       ['Agua', calculos.gastosPorLote.agua],
       ['Topografía', calculos.gastosPorLote.topografia],
+      ['Titulación', calculos.gastosPorLote.titulacion],
       ['TOTAL', calculos.gastosPorLote.total],
       [],
       ['Resumen Financiero'],
@@ -352,6 +357,7 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
           'Agua': proyecto.totalAgua,
           'Topografía': proyecto.topografia,
           'Otros': proyecto.otros,
+          'Gastos de Titulación': proyecto.gastosTitulacion || 0,
           'Gasto Total': calculos.gastoTotal,
           'Precio Sugerido': calculos.precioSugerido,
           'Ingreso Total': calculos.ingresoTotal,
@@ -665,6 +671,10 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                             <td>Topografía:</td>
                             <td>{formatCurrency(proyectoSeleccionado.topografia)}</td>
                           </tr>
+                          <tr>
+                            <td>Gastos de Titulación:</td>
+                            <td>{formatCurrency(proyectoSeleccionado.gastosTitulacion || 0)}</td>
+                          </tr>
                         </tbody>
                       </table>
                     </div>
@@ -696,6 +706,10 @@ export const ListaProyectos: React.FC<ListaProyectosProps> = ({ onEditar, onNuev
                           <tr>
                             <td>Topografía:</td>
                             <td>{formatCurrency(calculos.gastosPorLote.topografia)}</td>
+                          </tr>
+                          <tr>
+                            <td>Titulación:</td>
+                            <td>{formatCurrency(calculos.gastosPorLote.titulacion)}</td>
                           </tr>
                           <tr className="total-row">
                             <td><strong>TOTAL:</strong></td>

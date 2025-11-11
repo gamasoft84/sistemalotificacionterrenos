@@ -11,6 +11,7 @@ export interface Proyecto {
   totalAgua: number;
   topografia: number;
   otros: number;
+  gastosTitulacion: number;
   precioSugeridoManual?: number;
   fechaCreacion: Date;
   notas?: string;

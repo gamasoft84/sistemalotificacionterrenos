@@ -26,7 +26,8 @@ export const ComparadorProyectos: React.FC<ComparadorProyectosProps> = ({ proyec
       proyecto.totalLuz,
       proyecto.totalAgua,
       proyecto.topografia,
-      proyecto.otros
+      proyecto.otros,
+      proyecto.gastosTitulacion || 0
     );
 
     if (proyecto.precioSugeridoManual !== undefined && proyecto.precioSugeridoManual > 0) {
@@ -131,6 +132,10 @@ export const ComparadorProyectos: React.FC<ComparadorProyectosProps> = ({ proyec
                   <div className="comparador-dato-small">
                     <span>Topografía:</span>
                     <span>{formatCurrency(calculos.gastosPorLote.topografia)}</span>
+                  </div>
+                  <div className="comparador-dato-small">
+                    <span>Titulación:</span>
+                    <span>{formatCurrency(calculos.gastosPorLote.titulacion)}</span>
                   </div>
                 </div>
               </div>

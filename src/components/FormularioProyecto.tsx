@@ -24,6 +24,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
   const [totalAgua, setTotalAgua] = useState(0);
   const [topografia, setTopografia] = useState(0);
   const [otros, setOtros] = useState(0);
+  const [gastosTitulacion, setGastosTitulacion] = useState(0);
   const [maquina, setMaquina] = useState(10000);
   const [precioSugeridoManual, setPrecioSugeridoManual] = useState<number | undefined>(undefined);
   const [notas, setNotas] = useState('');
@@ -54,6 +55,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       setTotalAgua(proyectoEditar.totalAgua);
       setTopografia(proyectoEditar.topografia);
       setOtros(proyectoEditar.otros);
+      setGastosTitulacion(proyectoEditar.gastosTitulacion || 0);
       setPrecioSugeridoManual(proyectoEditar.precioSugeridoManual);
       setNotas(proyectoEditar.notas || '');
     }
@@ -70,6 +72,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
         totalAgua,
         topografia,
         otros,
+        gastosTitulacion,
         maquina
       );
       
@@ -99,7 +102,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
     } else {
       setCalculos(null);
     }
-  }, [precioAdquisicion, noHectareas, lotesPorHectarea, permisos, totalLuz, totalAgua, topografia, otros, maquina, precioSugeridoManual]);
+  }, [precioAdquisicion, noHectareas, lotesPorHectarea, permisos, totalLuz, totalAgua, topografia, otros, gastosTitulacion, maquina, precioSugeridoManual]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,7 +129,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
     }
     
     // Validar que no haya valores negativos
-    if (permisos < 0 || totalLuz < 0 || totalAgua < 0 || topografia < 0 || otros < 0) {
+    if (permisos < 0 || totalLuz < 0 || totalAgua < 0 || topografia < 0 || otros < 0 || gastosTitulacion < 0) {
       alert('⚠️ Los valores no pueden ser negativos');
       return;
     }
@@ -152,6 +155,7 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
       totalAgua,
       topografia,
       otros,
+      gastosTitulacion,
       precioSugeridoManual,
       notas
     };
@@ -291,6 +295,18 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
             </div>
 
             <div className="form-group">
+              <label>Gastos de Titulación</label>
+              <input
+                type="number"
+                value={gastosTitulacion}
+                onChange={(e) => setGastosTitulacion(Number(e.target.value))}
+                required
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <div className="form-group">
               <label>Maquina (por lote)</label>
               <input
                 type="number"
@@ -355,6 +371,10 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                   <strong>Otros:</strong>
                   <span>{formatCurrency(otros)}</span>
                 </div>
+                <div className="resultado-item">
+                  <strong>Gastos de Titulación:</strong>
+                  <span>{formatCurrency(gastosTitulacion)}</span>
+                </div>
               </div>
 
               <h4>Gastos por Lote</h4>
@@ -386,6 +406,10 @@ export const FormularioProyecto: React.FC<FormularioProyectoProps> = ({
                 <div className="resultado-item">
                   <strong>Otros:</strong>
                   <span>{formatCurrency(calculos.gastosPorLote.otros)}</span>
+                </div>
+                <div className="resultado-item">
+                  <strong>Titulación:</strong>
+                  <span>{formatCurrency(calculos.gastosPorLote.titulacion)}</span>
                 </div>
                 <div className="resultado-item total">
                   <strong>TOTAL:</strong>
